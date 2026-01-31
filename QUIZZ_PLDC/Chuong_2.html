@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Quiz Pháp Luật Đại Cương</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f6fa;
+      margin: 0;
+      padding: 0;
+    }
+    .quiz-container {
+      max-width: 700px;
+      margin: 40px auto;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      padding: 30px;
+    }
+    h1 {
+      margin-top: 0;
+      font-size: 24px;
+    }
+    .question {
+      font-weight: bold;
+      margin-bottom: 15px;
+    }
+    .options label {
+      display: block;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .options input {
+      margin-right: 10px;
+    }
+    .navigation {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+    }
+    button {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .prev { background: #ccc; }
+    .next { background: #2563eb; color: white; }
+    .result {
+      margin-top: 20px;
+      font-size: 16px;
+      font-weight: bold;
+    }
+    .correct { color: green; }
+    .wrong { color: red; }
+  </style>
+</head>
+<body>
+
+<div class="quiz-container">
+  <h1>Quiz: Pháp Luật Đại Cương</h1>
+  <div id="progress"></div>
+  <div id="quiz"></div>
+  <div class="navigation">
+    <button class="prev" onclick="prevQuestion()">Câu Trước</button>
+    <button class="next" onclick="nextQuestion()">Câu Tiếp</button>
+  </div>
+  <div id="result" class="result"></div>
+</div>
+
+<script>
+const questions = [
+  {
+    q: "Theo Điều 2 Luật ban hành VBQPPL (15/7/2020), văn bản quy phạm pháp luật là:",
+    options: [
+      "Văn bản do cá nhân ban hành để điều chỉnh hành vi xã hội",
+      "Văn bản có chứa đựng quy phạm pháp luật, ban hành đúng thẩm quyền, hình thức, trình tự, thủ tục",
+      "Văn bản hướng dẫn không có tính bắt buộc",
+      "Văn bản chỉ áp dụng cho một đối tượng cụ thể"
+    ],
+    answer: 1
+  },
+  {
+    q: "Điều kiện bắt buộc để một văn bản được coi là VBQPPL là:",
+    options: [
+      "Có giá trị đạo đức xã hội",
+      "Do tổ chức xã hội ban hành",
+      "Chứa đựng quy phạm pháp luật và được ban hành đúng thẩm quyền",
+      "Áp dụng trong phạm vi hẹp"
+    ],
+    answer: 2
+  },
+  {
+    q: "Văn bản nào có hiệu lực pháp lý cao nhất trong hệ thống VBQPPL Việt Nam?",
+    options: ["Luật", "Bộ luật", "Hiến pháp", "Nghị quyết của Quốc hội"],
+    answer: 2
+  },
+  {
+    q: "Hiến pháp do cơ quan nào ban hành?",
+    options: ["Chính phủ", "Chủ tịch nước", "Quốc hội", "Ủy ban Thường vụ Quốc hội"],
+    answer: 2
+  },
+  {
+    q: "Đặc điểm quan trọng nhất của Hiến pháp là:",
+    options: [
+      "Điều chỉnh mọi quan hệ xã hội",
+      "Có hiệu lực pháp lý cao nhất",
+      "Áp dụng trong phạm vi địa phương",
+      "Do Chính phủ ban hành"
+    ],
+    answer: 1
+  },
+  {
+    q: "Mọi VBQPPL khác phải:",
+    options: [
+      "Phù hợp với nghị định",
+      "Phù hợp với luật",
+      "Phù hợp với Hiến pháp",
+      "Phù hợp với thông tư"
+    ],
+    answer: 2
+  },
+  {
+    q: "Văn bản nào thuộc thẩm quyền ban hành của Quốc hội?",
+    options: ["Nghị định", "Luật, bộ luật và nghị quyết", "Quyết định", "Thông tư"],
+    answer: 1
+  },
+  {
+    q: "Pháp lệnh và nghị quyết thuộc thẩm quyền ban hành của:",
+    options: ["Chính phủ", "Chủ tịch nước", "Ủy ban Thường vụ Quốc hội", "Thủ tướng"],
+    answer: 2
+  },
+  {
+    q: "Nghị định là văn bản do cơ quan nào ban hành?",
+    options: ["Quốc hội", "Chính phủ", "Thủ tướng", "HĐND"],
+    answer: 1
+  },
+  {
+    q: "Quyết định của Thủ tướng Chính phủ do:",
+    options: [
+      "Cơ quan lập pháp ban hành",
+      "Cơ quan tư pháp ban hành",
+      "Người đứng đầu Chính phủ ban hành",
+      "Hội đồng nhân dân ban hành"
+    ],
+    answer: 2
+  },
+  {
+    q: "Thông tư do chủ thể nào ban hành?",
+    options: [
+      "Quốc hội",
+      "Chính phủ",
+      "Bộ trưởng, Thủ trưởng cơ quan ngang bộ",
+      "Hội đồng nhân dân"
+    ],
+    answer: 2
+  },
+  {
+    q: "Theo luật hiện hành, có ban hành thông tư liên tịch giữa các Bộ trưởng không?",
+    options: ["Có", "Không", "Chỉ trong trường hợp đặc biệt", "Do Chính phủ quyết định"],
+    answer: 1
+  },
+  {
+    q: "Nghị quyết của HĐND cấp tỉnh thuộc VBQPPL cấp:",
+    options: ["Trung ương", "Khu vực", "Địa phương cấp tỉnh", "Địa phương cấp xã"],
+    answer: 2
+  },
+  {
+    q: "Quyết định của UBND cấp xã thuộc hệ thống:",
+    options: [
+      "VBQPPL trung ương",
+      "VBQPPL địa phương",
+      "VBQPPL của Quốc hội",
+      "VBQPPL tư pháp"
+    ],
+    answer: 1
+  },
+  {
+    q: "Hiệu lực của VBQPPL được xem xét theo:",
+    options: [
+      "Nội dung và hình thức",
+      "Thời gian và không gian",
+      "Chủ thể và khách thể",
+      "Quyền và nghĩa vụ"
+    ],
+    answer: 1
+  },
+  {
+    q: "Hiệu lực theo thời gian của VBQPPL được xác định từ:",
+    options: [
+      "Ngày soạn thảo",
+      "Ngày ký",
+      "Thời điểm phát sinh hiệu lực",
+      "Ngày đăng báo"
+    ],
+    answer: 2
+  },
+  {
+    q: "Nếu VBQPPL ghi rõ thời điểm có hiệu lực thì:",
+    options: [
+      "Từ ngày ký",
+      "Từ ngày công bố",
+      "Từ thời điểm ghi trong văn bản",
+      "Từ ngày ban hành luật"
+    ],
+    answer: 2
+  },
+  {
+    q: "Nếu VBQPPL không ghi rõ thời điểm có hiệu lực thì căn cứ vào:",
+    options: [
+      "Ngày soạn thảo",
+      "Ngày ký hoặc công bố",
+      "Ngày đăng công báo",
+      "Ngày áp dụng thực tế"
+    ],
+    answer: 1
+  },
+  {
+    q: "Trong trường hợp thật cần thiết, VBQPPL có thể:",
+    options: [
+      "Áp dụng thử nghiệm",
+      "Không cần ban hành",
+      "Có hiệu lực trở về trước",
+      "Không cần tuân theo Hiến pháp"
+    ],
+    answer: 2
+  },
+  {
+    q: "Hiệu lực theo không gian của VBQPPL phụ thuộc vào:",
+    options: [
+      "Ý chí cá nhân",
+      "Đạo đức xã hội",
+      "Thẩm quyền cơ quan ban hành và phạm vi lãnh thổ",
+      "Nhu cầu người dân"
+    ],
+    answer: 2
+  },
+  {
+    q: "VBQPPL hết hiệu lực khi:",
+    options: [
+      "Không còn được áp dụng",
+      "Bị sửa đổi, thay thế hoặc bãi bỏ",
+      "Cơ quan ban hành không còn",
+      "Có văn bản hướng dẫn mới"
+    ],
+    answer: 1
+  },
+  {
+    q: "Khi VBQPPL hết hiệu lực thì văn bản quy định chi tiết:",
+    options: [
+      "Vẫn có hiệu lực",
+      "Có hiệu lực một phần",
+      "Đồng thời hết hiệu lực",
+      "Chỉ hết khi có văn bản khác"
+    ],
+    answer: 2
+  }
+];
+
+let current = 0;
+let userAnswers = Array(questions.length).fill(null);
+
+function renderQuestion() {
+  const q = questions[current];
+  document.getElementById("progress").innerText =
+    `Câu ${current + 1} / ${questions.length}`;
+
+  let html = `<div class="question">${q.q}</div><div class="options">`;
+  q.options.forEach((opt, i) => {
+    const checked = userAnswers[current] === i ? "checked" : "";
+    html += `
+      <label>
+        <input type="radio" name="option" ${checked}
+               onchange="selectAnswer(${i})">
+        ${opt}
+      </label>`;
+  });
+  html += "</div>";
+  document.getElementById("quiz").innerHTML = html;
+}
+
+function selectAnswer(i) {
+  userAnswers[current] = i;
+}
+
+function nextQuestion() {
+  if (current < questions.length - 1) {
+    current++;
+    renderQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function prevQuestion() {
+  if (current > 0) {
+    current--;
+    renderQuestion();
+  }
+}
+
+function showResult() {
+  let correct = 0;
+  let detail = "";
+
+  questions.forEach((q, i) => {
+    const user = userAnswers[i];
+    const ok = user === q.answer;
+    if (ok) correct++;
+
+    detail += `
+      <div style="margin-bottom:15px">
+        <b>${i + 1}. ${q.q}</b><br>
+        Bạn chọn:
+        <span class="${ok ? "correct" : "wrong"}">
+          ${user !== null ? q.options[user] : "Chưa chọn"}
+        </span><br>
+        Đáp án đúng:
+        <span class="correct">${q.options[q.answer]}</span>
+      </div>`;
+  });
+
+  document.getElementById("quiz").innerHTML = detail;
+  document.getElementById("result").innerText =
+    `Bạn đúng ${correct}/${questions.length} câu.`;
+}
+
+renderQuestion();
+</script>
+
+</body>
+</html>

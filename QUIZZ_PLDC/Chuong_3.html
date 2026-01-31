@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Quiz Pháp Luật Đại Cương</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f6fa;
+      margin: 0;
+      padding: 0;
+    }
+    .quiz-container {
+      max-width: 700px;
+      margin: 40px auto;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      padding: 30px;
+    }
+    h1 {
+      margin-top: 0;
+      font-size: 24px;
+    }
+    .question {
+      font-weight: bold;
+      margin-bottom: 15px;
+    }
+    .options label {
+      display: block;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .options input {
+      margin-right: 10px;
+    }
+    .navigation {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+    }
+    button {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .prev { background: #ccc; }
+    .next { background: #2563eb; color: white; }
+    .result {
+      margin-top: 20px;
+      font-size: 16px;
+      font-weight: bold;
+    }
+    .correct { color: green; }
+    .wrong { color: red; }
+  </style>
+</head>
+<body>
+
+<div class="quiz-container">
+  <h1>Quiz: Pháp Luật Đại Cương</h1>
+  <div id="progress"></div>
+  <div id="quiz"></div>
+  <div class="navigation">
+    <button class="prev" onclick="prevQuestion()">Câu Trước</button>
+    <button class="next" onclick="nextQuestion()">Câu Tiếp</button>
+  </div>
+  <div id="result" class="result"></div>
+</div>
+
+<script>
+const questions = [
+  {
+    q: "Quy phạm pháp luật là:",
+    options: [
+      "Những quy tắc đạo đức do xã hội hình thành",
+      "Những quy tắc xử sự chung do Nhà nước ban hành và bảo đảm thực hiện",
+      "Những phong tục, tập quán lâu đời",
+      "Những quy định mang tính cá nhân"
+    ],
+    answer: 1
+  },
+  {
+    q: "Theo Luật ban hành văn bản QPPL (2020), QPPL có đặc điểm nào sau đây?",
+    options: [
+      "Chỉ áp dụng một lần",
+      "Chỉ áp dụng cho một cá nhân cụ thể",
+      "Có hiệu lực bắt buộc chung và áp dụng nhiều lần",
+      "Không có tính cưỡng chế"
+    ],
+    answer: 2
+  },
+  {
+    q: "Đặc điểm nào sau đây không đúng với QPPL?",
+    options: [
+      "Là quy tắc xử sự chung",
+      "Do Nhà nước ban hành",
+      "Mang tính tự nguyện",
+      "Được bảo đảm thực hiện bằng cưỡng chế nhà nước"
+    ],
+    answer: 2
+  },
+  {
+    q: "QPPL được ban hành nhằm mục đích chủ yếu nào?",
+    options: [
+      "Thể hiện ý chí cá nhân",
+      "Điều chỉnh các quan hệ xã hội",
+      "Khuyến khích phong tục tập quán",
+      "Hạn chế quyền con người"
+    ],
+    answer: 1
+  },
+  {
+    q: "Cơ cấu chung của một quy phạm pháp luật gồm mấy bộ phận?",
+    options: ["2", "3", "4", "5"],
+    answer: 1
+  },
+  {
+    q: "Bộ phận nào của QPPL nêu lên hoàn cảnh, điều kiện áp dụng quy phạm?",
+    options: ["Quy định", "Chế tài", "Giả định", "Hiệu lực"],
+    answer: 2
+  },
+  {
+    q: "Bộ phận giả định của QPPL trả lời cho câu hỏi nào?",
+    options: [
+      "Phải làm gì?",
+      "Không làm thì hậu quả gì?",
+      "Ai? Khi nào? Trong hoàn cảnh nào?",
+      "Áp dụng hình phạt gì?"
+    ],
+    answer: 2
+  },
+  {
+    q: "Trong quy định về thuế sử dụng đất nông nghiệp, phần giả định là:",
+    options: [
+      "Phải nộp thuế",
+      "Thuế sử dụng đất nông nghiệp",
+      "Tổ chức, cá nhân sử dụng đất vào sản xuất nông nghiệp",
+      "Đều phải"
+    ],
+    answer: 2
+  },
+  {
+    q: "Bộ phận quy định của QPPL có nội dung gì?",
+    options: [
+      "Nêu hậu quả pháp lý",
+      "Nêu điều kiện áp dụng",
+      "Nêu cách xử sự phải thực hiện",
+      "Nêu phạm vi hiệu lực"
+    ],
+    answer: 2
+  },
+  {
+    q: "Quy phạm pháp luật dứt khoát là:",
+    options: [
+      "Nêu nhiều cách xử sự",
+      "Cho phép chủ thể tự do lựa chọn",
+      "Chỉ nêu một cách xử sự bắt buộc",
+      "Không có chế tài"
+    ],
+    answer: 2
+  },
+  {
+    q: "Quy phạm pháp luật tuỳ nghi là:",
+    options: [
+      "Chỉ cho phép một cách xử sự",
+      "Buộc chủ thể lựa chọn một trong nhiều cách xử sự",
+      "Không có giá trị bắt buộc",
+      "Chỉ áp dụng trong luật hình sự"
+    ],
+    answer: 1
+  },
+  {
+    q: "Bộ phận chế tài của QPPL là:",
+    options: [
+      "Phần nêu chủ thể",
+      "Phần nêu quyền và nghĩa vụ",
+      "Phần nêu biện pháp cưỡng chế khi vi phạm",
+      "Phần nêu điều kiện áp dụng"
+    ],
+    answer: 2
+  },
+  {
+    q: "Chế tài nào sau đây thuộc chế tài hành chính?",
+    options: [
+      "Phạt tù",
+      "Cải tạo không giam giữ",
+      "Phạt tiền",
+      "Bồi thường thiệt hại"
+    ],
+    answer: 2
+  },
+  {
+    q: "“Bị phạt tù từ 1 năm đến 5 năm” là loại chế tài nào?",
+    options: [
+      "Chế tài dân sự",
+      "Chế tài kỉ luật",
+      "Chế tài hành chính",
+      "Chế tài hình sự"
+    ],
+    answer: 3
+  },
+  {
+    q: "Chế tài không cố định là:",
+    options: [
+      "Chế tài quy định một mức hình phạt cụ thể",
+      "Chế tài không có giá trị pháp lý",
+      "Chế tài cho phép người có thẩm quyền lựa chọn mức áp dụng",
+      "Chế tài chỉ áp dụng cho cá nhân"
+    ],
+    answer: 2
+  },
+  
+  {
+  q: "Chế tài pháp luật là:",
+  options: [
+    "Quy tắc xử sự chung",
+    "Điều kiện áp dụng pháp luật",
+    "Biện pháp cưỡng chế nhà nước áp dụng đối với chủ thể vi phạm",
+    "Quyền của công dân"
+  ],
+  answer: 2
+},
+{
+  q: "Căn cứ vào tính chất biện pháp và cơ quan có thẩm quyền, chế tài QPPL được chia thành mấy loại?",
+  options: [
+    "2 loại",
+    "3 loại",
+    "4 loại",
+    "5 loại"
+  ],
+  answer: 2
+},
+{
+  q: "Chế tài nào sau đây thuộc chế tài hình sự?",
+  options: [
+    "Phạt tiền",
+    "Khiển trách",
+    "Tù có thời hạn",
+    "Bồi thường thiệt hại"
+  ],
+  answer: 2
+},
+{
+  q: "Hình phạt chính trong chế tài hình sự không bao gồm:",
+  options: [
+    "Cảnh cáo",
+    "Cải tạo không giam giữ",
+    "Tước quyền công dân",
+    "Tù chung thân"
+  ],
+  answer: 2
+},
+{
+  q: "Hình phạt phụ trong chế tài hình sự là:",
+  options: [
+    "Tù có thời hạn",
+    "Tử hình",
+    "Cảnh cáo",
+    "Cấm đảm nhiệm chức vụ"
+  ],
+  answer: 3
+},
+{
+  q: "Chế tài hành chính bao gồm biện pháp nào sau đây?",
+  options: [
+    "Phạt tù",
+    "Phạt tiền",
+    "Bồi thường thiệt hại",
+    "Hạ bậc lương"
+  ],
+  answer: 1
+},
+{
+  q: "Biện pháp bổ sung của chế tài hành chính là:",
+  options: [
+    "Phạt tiền",
+    "Cảnh cáo",
+    "Tước quyền sử dụng giấy phép kinh doanh",
+    "Cải tạo không giam giữ"
+  ],
+  answer: 2
+},
+{
+  q: "Chế tài dân sự chủ yếu nhằm mục đích:",
+  options: [
+    "Trừng phạt người vi phạm",
+    "Giáo dục, răn đe",
+    "Khôi phục lại quyền, lợi ích bị xâm hại",
+    "Cách ly người vi phạm khỏi xã hội"
+  ],
+  answer: 2
+},
+{
+  q: "Biện pháp nào sau đây thuộc chế tài dân sự?",
+  options: [
+    "Phạt tiền",
+    "Bồi thường thiệt hại",
+    "Khiển trách",
+    "Tù chung thân"
+  ],
+  answer: 1
+},
+{
+  q: "Chế tài kỉ luật được áp dụng đối với:",
+  options: [
+    "Mọi công dân",
+    "Người phạm tội hình sự",
+    "Cá nhân trong quan hệ lao động, công vụ",
+    "Tổ chức kinh doanh"
+  ],
+  answer: 2
+},
+{
+  q: "Hình thức nào sau đây thuộc chế tài kỉ luật?",
+  options: [
+    "Phạt tiền",
+    "Buộc thôi việc",
+    "Tịch thu tài sản",
+    "Cải tạo không giam giữ"
+  ],
+  answer: 1
+},
+{
+  q: "Chế tài hình sự có đặc điểm nào sau đây?",
+  options: [
+    "Do tòa án áp dụng",
+    "Chỉ áp dụng với tổ chức",
+    "Không mang tính cưỡng chế",
+    "Không có hình phạt phụ"
+  ],
+  answer: 0
+},
+{
+  q: "Chế tài nào có mức độ nghiêm khắc nhất?",
+  options: [
+    "Chế tài dân sự",
+    "Chế tài kỉ luật",
+    "Chế tài hành chính",
+    "Chế tài hình sự"
+  ],
+  answer: 3
+},
+{
+  q: "“Bồi thường thiệt hại” là hậu quả pháp lý của:",
+  options: [
+    "Chế tài hình sự",
+    "Chế tài hành chính",
+    "Chế tài dân sự",
+    "Chế tài kỉ luật"
+  ],
+  answer: 2
+},
+{
+  q: "Chế tài pháp luật thể hiện điều gì?",
+  options: [
+    "Ý chí của cá nhân vi phạm",
+    "Thái độ của Nhà nước đối với hành vi vi phạm",
+    "Phong tục tập quán",
+    "Chuẩn mực đạo đức"
+  ],
+  answer: 1
+}
+
+
+];
+
+let current = 0;
+let userAnswers = Array(questions.length).fill(null);
+
+function renderQuestion() {
+  const q = questions[current];
+  document.getElementById("progress").innerText =
+    `Câu ${current + 1} / ${questions.length}`;
+
+  let html = `<div class="question">${q.q}</div><div class="options">`;
+  q.options.forEach((opt, i) => {
+    const checked = userAnswers[current] === i ? "checked" : "";
+    html += `
+      <label>
+        <input type="radio" name="option" ${checked}
+               onchange="selectAnswer(${i})">
+        ${opt}
+      </label>`;
+  });
+  html += "</div>";
+  document.getElementById("quiz").innerHTML = html;
+}
+
+function selectAnswer(i) {
+  userAnswers[current] = i;
+}
+
+function nextQuestion() {
+  if (current < questions.length - 1) {
+    current++;
+    renderQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function prevQuestion() {
+  if (current > 0) {
+    current--;
+    renderQuestion();
+  }
+}
+
+function showResult() {
+  let correct = 0;
+  let detail = "";
+
+  questions.forEach((q, i) => {
+    const user = userAnswers[i];
+    const ok = user === q.answer;
+    if (ok) correct++;
+
+    detail += `
+      <div style="margin-bottom:15px">
+        <b>${i + 1}. ${q.q}</b><br>
+        Bạn chọn:
+        <span class="${ok ? "correct" : "wrong"}">
+          ${user !== null ? q.options[user] : "Chưa chọn"}
+        </span><br>
+        Đáp án đúng:
+        <span class="correct">${q.options[q.answer]}</span>
+      </div>`;
+  });
+
+  document.getElementById("quiz").innerHTML = detail;
+  document.getElementById("result").innerText =
+    `Bạn đúng ${correct}/${questions.length} câu.`;
+}
+
+renderQuestion();
+</script>
+
+</body>
+</html>

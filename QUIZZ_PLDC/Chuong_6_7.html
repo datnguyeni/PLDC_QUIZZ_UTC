@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Quiz Pháp Luật Đại Cương</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f6fa;
+      margin: 0;
+      padding: 0;
+    }
+    .quiz-container {
+      max-width: 700px;
+      margin: 40px auto;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      padding: 30px;
+    }
+    h1 {
+      margin-top: 0;
+      font-size: 24px;
+    }
+    .question {
+      font-weight: bold;
+      margin-bottom: 15px;
+    }
+    .options label {
+      display: block;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .options input {
+      margin-right: 10px;
+    }
+    .navigation {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+    }
+    button {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .prev {
+      background: #ccc;
+    }
+    .next {
+      background: #2563eb;
+      color: white;
+    }
+    .result {
+      margin-top: 20px;
+      font-size: 16px;
+      font-weight: bold;
+    }
+    .correct { color: green; }
+    .wrong { color: red; }
+  </style>
+</head>
+<body>
+
+<div class="quiz-container">
+  <h1>Quiz: Pháp Luật Đại Cương</h1>
+  <div id="progress"></div>
+  <div id="quiz"></div>
+  <div class="navigation">
+    <button class="prev" onclick="prevQuestion()">Câu Trước</button>
+    <button class="next" onclick="nextQuestion()">Câu Tiếp</button>
+  </div>
+  <div id="result" class="result"></div>
+</div>
+
+<script>
+const questions = [
+  {
+    q: "Theo định nghĩa, yếu tố nào sau đây KHÔNG phải là dấu hiệu của vi phạm pháp luật?",
+    options: [
+      "Là hành vi xác định của con người (hành động hoặc không hành động)",
+      "Là những suy nghĩ, ý đồ đen tối chưa biểu hiện ra bên ngoài",
+      "Là hành vi có lỗi của chủ thể có năng lực trách nhiệm pháp lý",
+      "Xâm hại đến các quan hệ xã hội được pháp luật bảo vệ"
+    ],
+    answer: 1
+  },
+  {
+    q: "Một hành vi trái pháp luật nhưng chủ thể thực hiện do hoàn cảnh khách quan, không thể ý thức được thì:",
+    options: [
+      "Vẫn bị coi là có lỗi và phải chịu trách nhiệm",
+      "Không bị coi là có lỗi và không bị coi là vi phạm pháp luật",
+      "Bị coi là lỗi vô ý do cẩu thả",
+      "Phải chịu chế tài hình sự ngay lập tức"
+    ],
+    answer: 1
+  },
+  {
+    q: "Loại vi phạm nào được coi là nguy hiểm cho xã hội và được quy định cụ thể trong Bộ luật Hình sự?",
+    options: [
+      "Vi phạm hành chính",
+      "Vi phạm dân sự",
+      "Vi phạm kỷ luật",
+      "Vi phạm hình sự (tội phạm)"
+    ],
+    answer: 3
+  },
+  {
+    q: "Trách nhiệm pháp lý là quan hệ pháp luật đặc biệt giữa ai với ai?",
+    options: [
+      "Giữa cá nhân với cá nhân trong quan hệ tài sản",
+      "Giữa Nhà nước và chủ thể vi phạm pháp luật",
+      "Giữa người lao động và doanh nghiệp",
+      "Giữa các quốc gia với nhau"
+    ],
+    answer: 1
+  },
+  {
+    q: "Cấu thành của vi phạm pháp luật bao gồm các yếu tố nào sau đây?",
+    options: [
+      "Giả định, quy định và chế tài",
+      "Năng lực pháp luật và năng lực hành vi",
+      "Mặt khách quan, mặt chủ quan, khách thể và chủ thể",
+      "Sự biến và hành vi pháp lý"
+    ],
+    answer: 2
+  },
+  {
+    q: "Yếu tố nào thuộc Mặt khách quan của vi phạm pháp luật?",
+    options: [
+      "Lỗi, động cơ và mục đích của chủ thể",
+      "Trạng thái tâm lý của người vi phạm",
+      "Hành vi trái pháp luật và mối quan hệ nhân quả với sự thiệt hại",
+      "Độ tuổi và khả năng nhận thức của chủ thể"
+    ],
+    answer: 2
+  },
+  {
+    q: "Lỗi mà chủ thể nhìn thấy trước hậu quả tuy không mong muốn nhưng để mặc nó xảy ra là:",
+    options: [
+      "Lỗi cố ý trực tiếp",
+      "Lỗi cố ý gián tiếp",
+      "Lỗi vô ý vì quá tự tin",
+      "Lỗi vô ý do cẩu thả"
+    ],
+    answer: 1
+  },
+  {
+    q: "Khách thể của vi phạm pháp luật được hiểu là:",
+    options: [
+      "Những cá nhân, tổ chức có năng lực trách nhiệm pháp lý",
+      "Những quan hệ xã hội được pháp luật bảo vệ nhưng bị xâm hại tới",
+      "Những lợi ích vật chất mà người vi phạm thu được",
+      "Các hình phạt nhà nước áp dụng đối với người vi phạm"
+    ],
+    answer: 1
+  },
+  {
+    q: "Điểm khác biệt của Lỗi vô ý vì quá tự tin so với các loại lỗi khác là:",
+    options: [
+      "Chủ thể mong muốn hậu quả xảy ra",
+      "Chủ thể không nhận thấy trước hậu quả mặc dù cần phải nhận thấy",
+      "Chủ thể thấy trước hậu quả nhưng tin rằng nó không xảy ra hoặc có thể ngăn chặn",
+      "Chủ thể không quan tâm đến hậu quả"
+    ],
+    answer: 2
+  },
+  {
+    q: "Tác dụng của trách nhiệm pháp lý đối với mọi người (những người chưa vi phạm) là gì?",
+    options: [
+      "Trừng phạt và cải tạo",
+      "Răn đe và giáo dục ý thức tôn trọng pháp luật",
+      "Bồi thường thiệt hại về vật chất",
+      "Phân tích mối quan hệ nhân quả"
+    ],
+    answer: 1
+  },
+
+  // ====== PHẦN LỖI ======
+  {
+    q: "Lỗi là gì trong cấu thành vi phạm pháp luật?",
+    options: [
+      "Là hành vi thực tế gây thiệt hại cho xã hội",
+      "Là trạng thái tâm lý của chủ thể đối với hành vi vi phạm và hậu quả của hành vi đó",
+      "Là những thiệt hại về vật chất và tinh thần mà xã hội phải gánh chịu",
+      "Là mục đích cuối cùng mà chủ thể mong muốn đạt được"
+    ],
+    answer: 1
+  },
+  {
+    q: "Đặc điểm xác định của lỗi cố ý trực tiếp là gì?",
+    options: [
+      "Chủ thể thấy trước hậu quả và để mặc nó xảy ra",
+      "Chủ thể không thấy trước hậu quả mặc dù cần phải thấy",
+      "Chủ thể nhìn thấy trước hậu quả nguy hiểm và mong muốn nó xảy ra",
+      "Chủ thể tin rằng hậu quả sẽ không xảy ra"
+    ],
+    answer: 2
+  },
+  {
+    q: "Điểm khác biệt cơ bản giữa cố ý gián tiếp và cố ý trực tiếp là:",
+    options: [
+      "Ở lỗi gián tiếp, chủ thể không nhìn thấy trước hậu quả",
+      "Ở lỗi gián tiếp, chủ thể nhìn thấy trước hậu quả nhưng không mong muốn và để mặc nó xảy ra",
+      "Ở lỗi trực tiếp, chủ thể tin rằng mình có thể ngăn chặn được hậu quả",
+      "Cả hai đều mong muốn hậu quả xảy ra như nhau"
+    ],
+    answer: 1
+  },
+  {
+    q: "Lỗi vô ý vì quá tự tin được xác định khi chủ thể:",
+    options: [
+      "Nhìn thấy trước hậu quả nhưng mong muốn nó xảy ra",
+      "Không nhìn thấy trước hậu quả do sự cẩu thả của bản thân",
+      "Thấy trước hậu quả nhưng tin rằng điều đó không xảy ra hoặc có thể ngăn chặn được",
+      "Không thể ý thức được hành vi của mình do điều kiện khách quan"
+    ],
+    answer: 2
+  },
+  {
+    q: "Trong lỗi vô ý do cẩu thả, tại sao chủ thể vẫn bị coi là có lỗi dù không nhận thấy hậu quả?",
+    options: [
+      "Vì chủ thể cố tình để mặc hậu quả xảy ra",
+      "Vì pháp luật quy định chủ thể có thể hoặc cần phải nhận thấy trước hậu quả đó",
+      "Vì hậu quả thực tế đã xảy ra quá nghiêm trọng",
+      "Vì chủ thể mong muốn đạt được mục đích bất hợp pháp"
+    ],
+    answer: 1
+  }
+  ,
+  // ====== PHẦN VI PHẠM PHÁP LUẬT (KHÁI NIỆM & PHÂN LOẠI) ======
+  {
+    q: "Theo định nghĩa, Vi phạm pháp luật là hành vi có đặc điểm gì?",
+    options: [
+      "Là hành vi trái pháp luật, không có lỗi, do bất kỳ ai thực hiện",
+      "Là hành vi trái pháp luật, có lỗi, do chủ thể có năng lực trách nhiệm pháp lý thực hiện, xâm hại đến các quan hệ xã hội được pháp luật bảo vệ",
+      "Là những suy nghĩ trái với chuẩn mực đạo đức xã hội",
+      "Là hành động do nhà nước bắt buộc mọi công dân phải thực hiện"
+    ],
+    answer: 1
+  },
+  {
+    q: "Tại sao nói vi phạm pháp luật phải là hành vi xác định của các chủ thể?",
+    options: [
+      "Vì pháp luật chỉ điều chỉnh những suy nghĩ và tình cảm bên trong của con người",
+      "Vì pháp luật không điều chỉnh suy nghĩ hay đặc tính cá nhân mà chỉ điều chỉnh hành vi biểu hiện ra bên ngoài (hành động hoặc không hành động)",
+      "Vì mọi ý đồ xấu xa đều bị coi là vi phạm pháp luật",
+      "Vì hành vi xác định giúp nhà nước dễ dàng thu thuế hơn"
+    ],
+    answer: 1
+  },
+  {
+    q: "Một người có hành vi trái pháp luật nhưng thực hiện trong hoàn cảnh khách quan mà họ không thể ý thức và không thể lựa chọn cách xử sự khác thì:",
+    options: [
+      "Vẫn bị coi là vi phạm pháp luật vì đã gây ra hậu quả",
+      "Bị coi là lỗi vô ý do cẩu thả",
+      "Hành vi đó không bị coi là có lỗi và chủ thể không bị coi là vi phạm pháp luật",
+      "Phải chịu trách nhiệm hình sự ngay lập tức"
+    ],
+    answer: 2
+  },
+  {
+    q: "Dấu hiệu năng lực trách nhiệm pháp lý của chủ thể vi phạm pháp luật bao gồm những khả năng nào?",
+    options: [
+      "Khả năng về tài chính để nộp phạt",
+      "Khả năng nhận thức, điều khiển được việc làm của mình và tự chịu trách nhiệm về việc làm đó",
+      "Khả năng thuyết phục người khác làm theo ý mình",
+      "Khả năng giao tiếp tốt trong xã hội"
+    ],
+    answer: 1
+  },
+  {
+    q: "Loại vi phạm pháp luật nào được định nghĩa là hành vi nguy hiểm cho xã hội được quy định trong Bộ luật Hình sự?",
+    options: [
+      "Vi phạm hành chính",
+      "Vi phạm dân sự",
+      "Vi phạm kỷ luật",
+      "Vi phạm hình sự (tội phạm)"
+    ],
+    answer: 3
+  },
+  {
+    q: "Hành vi xâm phạm các quy tắc quản lý nhà nước mà không phải là tội phạm hình sự thì được phân loại là:",
+    options: [
+      "Vi phạm dân sự",
+      "Vi phạm hành chính",
+      "Vi phạm kỷ luật",
+      "Sự biến pháp lý"
+    ],
+    answer: 1
+  },
+  {
+    q: "Vi phạm dân sự là hành vi xâm hại tới các loại quan hệ nào?",
+    options: [
+      "Quan hệ quản lý hành chính nhà nước",
+      "Quan hệ tài sản và quan hệ nhân thân có liên quan tới tài sản",
+      "Quan hệ trật tự trong nội bộ cơ quan, doanh nghiệp",
+      "Quan hệ độc lập chủ quyền và an ninh quốc gia"
+    ],
+    answer: 1
+  },
+  {
+    q: "Chủ thể của vi phạm kỷ luật thường là ai?",
+    options: [
+      "Chỉ bao gồm những người phạm tội nghiêm trọng",
+      "Mọi cá nhân sống trong lãnh thổ Việt Nam không phân biệt nghề nghiệp",
+      "Tổ chức, công chức, viên chức, người lao động, học sinh... có quan hệ ràng buộc phụ thuộc với một cơ quan, trường học nhất định",
+      "Các cơ quan nhà nước ở trung ương"
+    ],
+    answer: 2
+  },
+  {
+    q: "Yếu tố nào sau đây là căn cứ để truy cứu trách nhiệm pháp lý?",
+    options: [
+      "Chỉ cần có thiệt hại thực tế xảy ra",
+      "Chỉ cần có đơn tố cáo của công dân",
+      "Phải xác định được đầy đủ cấu thành vi phạm pháp luật",
+      "Ý chí chủ quan của người đứng đầu cơ quan công an"
+    ],
+    answer: 2
+  },
+  {
+    q: "Khẳng định nào sau đây là SAI về các dấu hiệu của vi phạm pháp luật?",
+    options: [
+      "Vi phạm pháp luật luôn là hành vi trái pháp luật",
+      "Vi phạm pháp luật có thể được thực hiện dưới dạng không hành động",
+      "Người không có năng lực trách nhiệm pháp lý khi thực hiện hành vi trái luật vẫn bị coi là vi phạm pháp luật",
+      "Vi phạm pháp luật phải chứa đựng lỗi của chủ thể"
+    ],
+    answer: 2
+  }
+];
+
+let current = 0;
+let userAnswers = Array(questions.length).fill(null);
+
+function renderQuestion() {
+  const q = questions[current];
+  document.getElementById("progress").innerText = `Câu ${current+1} / ${questions.length}`;
+  let html = `<div class='question'>${q.q}</div><div class='options'>`;
+  q.options.forEach((opt, i) => {
+    const checked = userAnswers[current] === i ? "checked" : "";
+    html += `<label><input type='radio' name='option' value='${i}' ${checked} onchange='selectAnswer(${i})'/>${opt}</label>`;
+  });
+  html += "</div>";
+  document.getElementById("quiz").innerHTML = html;
+}
+
+function selectAnswer(i) {
+  userAnswers[current] = i;
+}
+
+function nextQuestion() {
+  if (current < questions.length - 1) {
+    current++;
+    renderQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function prevQuestion() {
+  if (current > 0) {
+    current--;
+    renderQuestion();
+  }
+}
+
+function showResult() {
+  let correct = 0;
+  let detail = "";
+
+  questions.forEach((q, i) => {
+    const user = userAnswers[i];
+    const isCorrect = user === q.answer;
+    if (isCorrect) correct++;
+
+    detail += `
+      <div style="margin-bottom:15px">
+        <b>${i + 1}. ${q.q}</b><br>
+        Bạn chọn: <span class="${isCorrect ? 'correct' : 'wrong'}">
+          ${user !== null ? q.options[user] : 'Chưa chọn'}
+        </span><br>
+        Đáp án đúng: <span class="correct">${q.options[q.answer]}</span>
+      </div>
+    `;
+  });
+
+  document.getElementById("quiz").innerHTML = detail;
+  document.getElementById("result").innerHTML = `Bạn đúng ${correct}/${questions.length} câu.`;
+}
+
+renderQuestion();
+</script>
+
+</body>
+</html>
+

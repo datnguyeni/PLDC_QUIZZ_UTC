@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Quiz Pháp Luật Đại Cương</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f6fa;
+      margin: 0;
+      padding: 0;
+    }
+    .quiz-container {
+      max-width: 700px;
+      margin: 40px auto;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      padding: 30px;
+    }
+    h1 {
+      margin-top: 0;
+      font-size: 24px;
+    }
+    .question {
+      font-weight: bold;
+      margin-bottom: 15px;
+    }
+    .options label {
+      display: block;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .options input {
+      margin-right: 10px;
+    }
+    .navigation {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+    }
+    button {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .prev { background: #ccc; }
+    .next { background: #2563eb; color: white; }
+    .result {
+      margin-top: 20px;
+      font-size: 16px;
+      font-weight: bold;
+    }
+    .correct { color: green; }
+    .wrong { color: red; }
+  </style>
+</head>
+<body>
+
+<div class="quiz-container">
+  <h1>Quiz: Pháp Luật Đại Cương</h1>
+  <div id="progress"></div>
+  <div id="quiz"></div>
+  <div class="navigation">
+    <button class="prev" onclick="prevQuestion()">Câu Trước</button>
+    <button class="next" onclick="nextQuestion()">Câu Tiếp</button>
+  </div>
+  <div id="result" class="result"></div>
+</div>
+
+<script>
+const questions = [
+  // ===== PL-01 → PL-14 =====
+  {
+    q: "Pháp luật được hiểu là:",
+    options: [
+      "Hệ thống các quy tắc đạo đức do xã hội hình thành",
+      "Hệ thống các quy tắc xử sự do nhà nước ban hành và bảo đảm thực hiện",
+      "Những quy định mang tính phong tục, tập quán",
+      "Ý chí của mọi tầng lớp nhân dân"
+    ],
+    answer: 1
+  },
+  {
+    q: "Theo định nghĩa, pháp luật là nhân tố dùng để:",
+    options: [
+      "Trừng phạt các hành vi vi phạm đạo đức",
+      "Điều chỉnh các quan hệ xã hội",
+      "Quản lý cảm xúc con người",
+      "Giải quyết mâu thuẫn cá nhân"
+    ],
+    answer: 1
+  },
+  {
+    q: "Ý chí được thể hiện trong pháp luật là ý chí của:",
+    options: [
+      "Toàn thể nhân dân",
+      "Cá nhân lãnh đạo nhà nước",
+      "Giai cấp thống trị trong xã hội",
+      "Các tổ chức xã hội"
+    ],
+    answer: 2
+  },
+  {
+    q: "Đặc trưng nào sau đây là đặc trưng riêng chỉ có ở pháp luật?",
+    options: [
+      "Tính xã hội",
+      "Tính đạo đức",
+      "Tính quyền lực nhà nước (tính cưỡng chế)",
+      "Tính phong tục"
+    ],
+    answer: 2
+  },
+  {
+    q: "Tính quyền lực (tính nhà nước) của pháp luật thể hiện ở điểm nào?",
+    options: [
+      "Pháp luật do cộng đồng dân cư tự đặt ra",
+      "Pháp luật được thực hiện dựa trên sự tự giác",
+      "Pháp luật do nhà nước ban hành và bảo đảm thực hiện bằng quyền lực nhà nước",
+      "Pháp luật chỉ áp dụng cho một số nhóm xã hội"
+    ],
+    answer: 2
+  },
+  {
+    q: "Tính quy phạm của pháp luật có nghĩa là:",
+    options: [
+      "Pháp luật mang tính trừu tượng, chung chung",
+      "Pháp luật là những khuôn mẫu xử sự cụ thể, xác định rõ giới hạn hành vi",
+      "Pháp luật chỉ mang tính khuyến khích",
+      "Pháp luật chỉ điều chỉnh hành vi đạo đức"
+    ],
+    answer: 1
+  },
+  {
+    q: "Theo tính quy phạm, hành vi vượt quá giới hạn mà pháp luật cho phép sẽ bị coi là:",
+    options: [
+      "Hành vi tự do cá nhân",
+      "Hành vi không đạo đức",
+      "Hành vi trái pháp luật",
+      "Hành vi xã hội thông thường"
+    ],
+    answer: 2
+  },
+  {
+    q: "Giới hạn xử sự của pháp luật thường được thể hiện dưới các hình thức nào?",
+    options: [
+      "Khuyến khích – vận động",
+      "Cho phép – cấm đoán – bắt buộc",
+      "Thuyết phục – giáo dục",
+      "Tự nguyện – bắt buộc"
+    ],
+    answer: 1
+  },
+  {
+    q: "Pháp luật mang tính ý chí vì:",
+    options: [
+      "Pháp luật hình thành tự phát",
+      "Pháp luật là kết quả của cảm xúc xã hội",
+      "Pháp luật thể hiện ý chí của giai cấp cầm quyền được hợp pháp hóa thành ý chí nhà nước",
+      "Pháp luật phản ánh mong muốn cá nhân"
+    ],
+    answer: 2
+  },
+  {
+    q: "Ý chí của giai cấp thống trị chỉ trở thành pháp luật khi:",
+    options: [
+      "Được xã hội thừa nhận",
+      "Được truyền miệng rộng rãi",
+      "Được hợp pháp hóa thành ý chí nhà nước",
+      "Được đa số nhân dân đồng ý"
+    ],
+    answer: 2
+  },
+  {
+    q: "Tính xã hội của pháp luật thể hiện ở điểm nào?",
+    options: [
+      "Pháp luật chỉ phản ánh ý chí nhà nước",
+      "Pháp luật luôn thay đổi theo cảm xúc xã hội",
+      "Pháp luật phải phù hợp với điều kiện và nhu cầu khách quan của xã hội",
+      "Pháp luật chỉ điều chỉnh quan hệ kinh tế"
+    ],
+    answer: 2
+  },
+  {
+    q: "Khác với các quy phạm xã hội khác, pháp luật điều chỉnh các quan hệ xã hội theo hướng:",
+    options: [
+      "Cá biệt, riêng lẻ",
+      "Toàn diện và mang tính điển hình, phổ biến",
+      "Tự phát và linh hoạt",
+      "Không có định hướng"
+    ],
+    answer: 1
+  },
+  {
+    q: "Tại sao pháp luật chỉ mô hình hóa các nhu cầu khách quan điển hình, phổ biến?",
+    options: [
+      "Vì nhà nước không đủ năng lực quản lý",
+      "Vì các quan hệ xã hội quá đơn giản",
+      "Vì các quan hệ xã hội rất phức tạp, pháp luật chỉ chọn những quan hệ tiêu biểu để điều chỉnh",
+      "Vì pháp luật chỉ áp dụng cho một số người"
+    ],
+    answer: 2
+  },
+  {
+    q: "Khẳng định nào sau đây là ĐÚNG về pháp luật?",
+    options: [
+      "Pháp luật là kết quả của phong tục tập quán",
+      "Pháp luật chỉ mang tính tự nguyện",
+      "Pháp luật do nhà nước ban hành, có tính cưỡng chế và điều chỉnh các quan hệ xã hội",
+      "Pháp luật không phản ánh ý chí giai cấp"
+    ],
+    answer: 2
+  }
+];
+
+let current = 0;
+let userAnswers = Array(questions.length).fill(null);
+
+function renderQuestion() {
+  const q = questions[current];
+  document.getElementById("progress").innerText = `Câu ${current+1} / ${questions.length}`;
+  let html = `<div class='question'>${q.q}</div><div class='options'>`;
+  q.options.forEach((opt, i) => {
+    const checked = userAnswers[current] === i ? "checked" : "";
+    html += `<label><input type='radio' name='option' value='${i}' ${checked} onchange='selectAnswer(${i})'/>${opt}</label>`;
+  });
+  html += "</div>";
+  document.getElementById("quiz").innerHTML = html;
+}
+
+function selectAnswer(i) {
+  userAnswers[current] = i;
+}
+
+function nextQuestion() {
+  if (current < questions.length - 1) {
+    current++;
+    renderQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function prevQuestion() {
+  if (current > 0) {
+    current--;
+    renderQuestion();
+  }
+}
+
+function showResult() {
+  let correct = 0;
+  let detail = "";
+
+  questions.forEach((q, i) => {
+    const user = userAnswers[i];
+    const isCorrect = user === q.answer;
+    if (isCorrect) correct++;
+
+    detail += `
+      <div style="margin-bottom:15px">
+        <b>${i + 1}. ${q.q}</b><br>
+        Bạn chọn: <span class="${isCorrect ? 'correct' : 'wrong'}">
+          ${user !== null ? q.options[user] : 'Chưa chọn'}
+        </span><br>
+        Đáp án đúng: <span class="correct">${q.options[q.answer]}</span>
+      </div>
+    `;
+  });
+
+  document.getElementById("quiz").innerHTML = detail;
+  document.getElementById("result").innerHTML = `Bạn đúng ${correct}/${questions.length} câu.`;
+}
+
+renderQuestion();
+</script>
+
+</body>
+</html>

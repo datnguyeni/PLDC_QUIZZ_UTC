@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Quiz Pháp Luật Đại Cương</title>
+
+<style>
+body{
+  font-family: Arial, sans-serif;
+  background:#f5f6fa;
+  margin:0;
+  padding:0;
+}
+.quiz-container{
+  max-width:800px;
+  margin:40px auto;
+  background:#fff;
+  padding:30px;
+  border-radius:10px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+h1{text-align:center}
+.question{font-weight:bold;margin-bottom:15px}
+.options label{
+  display:block;
+  padding:10px;
+  border:1px solid #ddd;
+  border-radius:6px;
+  margin-bottom:10px;
+  cursor:pointer;
+}
+.navigation{
+  display:flex;
+  justify-content:space-between;
+  margin-top:20px;
+}
+button{
+  padding:10px 18px;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+}
+.next{background:#2563eb;color:white}
+.prev{background:#ccc}
+.correct{color:green}
+.wrong{color:red}
+</style>
+</head>
+
+<body>
+
+<div class="quiz-container">
+  <h1>Quiz Pháp Luật Đại Cương</h1>
+  <div id="progress"></div>
+  <div id="quiz"></div>
+  <div class="navigation">
+    <button class="prev" onclick="prevQuestion()">Câu trước</button>
+    <button class="next" onclick="nextQuestion()">Câu tiếp</button>
+  </div>
+  <div id="result"></div>
+</div>
+
+<script>
+const questions = [
+  {q:"Thực hiện pháp luật là gì?",
+   options:[
+    "Hoạt động ban hành pháp luật của Nhà nước",
+    "Quá trình áp dụng pháp luật của tòa án",
+    "Quá trình làm cho các quy định của pháp luật đi vào cuộc sống",
+    "Hoạt động giải thích pháp luật"],
+   answer:2},
+
+  {q:"Biểu hiện thực tế của việc thực hiện pháp luật là gì?",
+   options:["Văn bản quy phạm pháp luật","Hành vi hợp pháp","Ý chí Nhà nước","Quyết định hành chính"],
+   answer:1},
+
+  {q:"Không làm điều pháp luật cấm là hình thức nào?",
+   options:["Chấp hành","Tuân thủ","Áp dụng","Vận dụng"],
+   answer:1},
+
+  {q:"Thực hiện nghĩa vụ bằng hành động tích cực là?",
+   options:["Tuân thủ","Vận dụng","Chấp hành","Áp dụng"],
+   answer:2},
+
+  {q:"Có thể thực hiện hoặc không thực hiện quyền là?",
+   options:["Tuân thủ","Chấp hành","Áp dụng","Vận dụng"],
+   answer:3},
+
+  {q:"Áp dụng pháp luật do chủ thể nào tiến hành?",
+   options:["Cá nhân","Tổ chức xã hội","Cơ quan nhà nước có thẩm quyền","Mọi chủ thể"],
+   answer:2},
+
+  {q:"Áp dụng pháp luật mang tính quyền lực vì?",
+   options:["Do mọi công dân","Ý chí song phương","Do cơ quan nhà nước","Không bắt buộc"],
+   answer:2},
+
+  {q:"Ý chí trong áp dụng pháp luật là?",
+   options:["Cá nhân","Song phương","Đơn phương của cơ quan nhà nước","Tập thể nhân dân"],
+   answer:2},
+
+  {q:"Đặc điểm của áp dụng pháp luật?",
+   options:["Không bắt buộc","Không thủ tục","Thủ tục chặt chẽ","Không cưỡng chế"],
+   answer:2},
+
+  {q:"Áp dụng pháp luật mang tính?",
+   options:["Chung","Trừu tượng","Cá biệt","Lý luận"],
+   answer:2},
+
+  {q:"Hình thức thể hiện áp dụng pháp luật?",
+   options:["Hành vi","QPPL","Văn bản áp dụng","Nghị quyết"],
+   answer:2},
+
+  {q:"Giai đoạn đầu tiên của áp dụng pháp luật?",
+   options:["Ra văn bản","Chọn QPPL","Tổ chức thực hiện","Xem xét sự việc"],
+   answer:3},
+
+  {q:"Giám định pháp y thuộc giai đoạn?",
+   options:["Xem xét sự việc","Chọn QPPL","Ra văn bản","Tổ chức"],
+   answer:0},
+
+  {q:"Giai đoạn quan trọng nhất?",
+   options:["Phân tích","Chọn QPPL","Ra văn bản","Giám sát"],
+   answer:2},
+
+  {q:"Ban hành đúng thẩm quyền đảm bảo?",
+   options:["Cơ sở thực tế","Cơ sở xã hội","Tính hợp pháp","Tính sáng tạo"],
+   answer:2},
+
+  {q:"Dựa vào sự kiện có thật là?",
+   options:["Cơ sở pháp lý","Cơ sở thực tế","Cưỡng chế","Sáng tạo"],
+   answer:1},
+
+  {q:"Giai đoạn cuối cùng?",
+   options:["Phân tích","Ra văn bản","Chọn QPPL","Tổ chức thực hiện"],
+   answer:3}
+];
+
+let current = 0;
+let answers = Array(questions.length).fill(null);
+
+function renderQuestion(){
+  const q = questions[current];
+  document.getElementById("progress").innerText =
+    `Câu ${current+1}/${questions.length}`;
+
+  let html = `<div class="question">${q.q}</div><div class="options">`;
+  q.options.forEach((o,i)=>{
+    html += `
+      <label>
+        <input type="radio" name="opt"
+          ${answers[current]===i?"checked":""}
+          onclick="answers[${current}]=${i}">
+        ${o}
+      </label>`;
+  });
+  html += "</div>";
+  document.getElementById("quiz").innerHTML = html;
+}
+
+function nextQuestion(){
+  if(current < questions.length-1){
+    current++;
+    renderQuestion();
+  } else showResult();
+}
+
+function prevQuestion(){
+  if(current>0){current--;renderQuestion();}
+}
+
+function showResult(){
+  let correct=0, html="";
+  questions.forEach((q,i)=>{
+    const ok = answers[i]===q.answer;
+    if(ok) correct++;
+    html+=`
+      <p><b>${i+1}. ${q.q}</b><br>
+      Bạn chọn: <span class="${ok?"correct":"wrong"}">
+      ${answers[i]!=null?q.options[answers[i]]:"Chưa chọn"}
+      </span><br>
+      Đáp án đúng: <span class="correct">${q.options[q.answer]}</span></p>`;
+  });
+  document.getElementById("quiz").innerHTML = html;
+  document.getElementById("result").innerHTML =
+    `<b>Kết quả: ${correct}/${questions.length}</b>`;
+}
+
+renderQuestion();
+</script>
+
+</body>
+</html>

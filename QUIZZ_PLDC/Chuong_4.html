@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Quiz Pháp Luật Đại Cương</title>
+
+<style>
+body{
+  font-family: Arial, sans-serif;
+  background:#f5f6fa;
+  margin:0;
+  padding:0;
+}
+.quiz-container{
+  max-width:800px;
+  margin:40px auto;
+  background:#fff;
+  padding:30px;
+  border-radius:10px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+h1{text-align:center}
+.question{font-weight:bold;margin-bottom:15px}
+.options label{
+  display:block;
+  padding:10px;
+  border:1px solid #ddd;
+  border-radius:6px;
+  margin-bottom:10px;
+  cursor:pointer;
+}
+.navigation{
+  display:flex;
+  justify-content:space-between;
+  margin-top:20px;
+}
+button{
+  padding:10px 18px;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+}
+.next{background:#2563eb;color:white}
+.prev{background:#ccc}
+.correct{color:green}
+.wrong{color:red}
+</style>
+</head>
+
+<body>
+
+<div class="quiz-container">
+  <h1>Quiz Pháp Luật Đại Cương</h1>
+  <div id="progress"></div>
+  <div id="quiz"></div>
+  <div class="navigation">
+    <button class="prev" onclick="prevQuestion()">Câu trước</button>
+    <button class="next" onclick="nextQuestion()">Câu tiếp</button>
+  </div>
+  <div id="result"></div>
+</div>
+
+<script>
+const questions = [
+  {
+  q: "Quan hệ pháp luật là:",
+  options: [
+    "Quan hệ xã hội do phong tục điều chỉnh",
+    "Quan hệ xã hội do đạo đức điều chỉnh",
+    "Quan hệ xã hội được pháp luật điều chỉnh, có quyền và nghĩa vụ pháp lý",
+    "Quan hệ giữa các cá nhân với nhau"
+  ],
+  answer: 2
+},
+{
+  q: "Quan hệ pháp luật chỉ phát sinh khi:",
+  options: [
+    "Có quy phạm pháp luật",
+    "Có chủ thể",
+    "Có sự kiện pháp lý",
+    "Có đủ quy phạm pháp luật, sự kiện pháp lý và năng lực chủ thể"
+  ],
+  answer: 3
+},
+{
+  q: "Quan hệ pháp luật là quan hệ có ý chí vì:",
+  options: [
+    "Do phong tục tập quán quyết định",
+    "Thể hiện ý chí của Nhà nước và ý chí các bên trong khuôn khổ pháp luật",
+    "Chỉ thể hiện ý chí của cá nhân",
+    "Không chịu sự chi phối của Nhà nước"
+  ],
+  answer: 1
+},
+{
+  q: "Quan hệ pháp luật nảy sinh giữa:",
+  options: [
+    "Mọi cá nhân trong xã hội",
+    "Các chủ thể xác định",
+    "Các tổ chức xã hội",
+    "Mọi công dân"
+  ],
+  answer: 1
+},
+{
+  q: "Quan hệ pháp luật được cấu thành bởi mấy yếu tố?",
+  options: ["2", "3", "4", "5"],
+  answer: 1
+},
+{
+  q: "Yếu tố nào KHÔNG thuộc cấu thành của quan hệ pháp luật?",
+  options: [
+    "Chủ thể",
+    "Nội dung",
+    "Khách thể",
+    "Quy phạm pháp luật"
+  ],
+  answer: 3
+},
+{
+  q: "Chủ thể của quan hệ pháp luật là:",
+  options: [
+    "Mọi cá nhân trong xã hội",
+    "Cá nhân, tổ chức có năng lực chủ thể",
+    "Chỉ cơ quan nhà nước",
+    "Chỉ công dân Việt Nam"
+  ],
+  answer: 1
+},
+{
+  q: "Năng lực chủ thể bao gồm:",
+  options: [
+    "Năng lực pháp luật",
+    "Năng lực hành vi",
+    "Năng lực trách nhiệm",
+    "Năng lực pháp luật và năng lực hành vi"
+  ],
+  answer: 3
+},
+{
+  q: "Năng lực pháp luật là:",
+  options: [
+    "Khả năng thực hiện quyền và nghĩa vụ bằng hành vi của mình",
+    "Khả năng chịu trách nhiệm pháp lý",
+    "Khả năng có quyền và nghĩa vụ pháp lý do Nhà nước quy định",
+    "Khả năng tham gia mọi quan hệ pháp luật"
+  ],
+  answer: 2
+},
+{
+  q: "Năng lực hành vi của cá nhân xuất hiện khi:",
+  options: [
+    "Cá nhân sinh ra",
+    "Cá nhân đủ 18 tuổi trong mọi trường hợp",
+    "Cá nhân đạt độ tuổi và điều kiện luật định",
+    "Cá nhân có năng lực pháp luật"
+  ],
+  answer: 2
+},
+{
+  q: "Khẳng định nào đúng?",
+  options: [
+    "Có năng lực hành vi thì không cần năng lực pháp luật",
+    "Có năng lực pháp luật là đủ để tham gia mọi QHPL",
+    "Năng lực pháp luật là tiền đề của năng lực hành vi",
+    "Hai năng lực không liên quan đến nhau"
+  ],
+  answer: 2
+},
+{
+  q: "Nội dung của quan hệ pháp luật bao gồm:",
+  options: [
+    "Quy phạm và chế tài",
+    "Quyền và nghĩa vụ pháp lý",
+    "Lợi ích vật chất",
+    "Ý chí nhà nước"
+  ],
+  answer: 1
+},
+{
+  q: "Quyền chủ thể là:",
+  options: [
+    "Nghĩa vụ phải thực hiện",
+    "Điều được làm",
+    "Cách xử sự được pháp luật cho phép",
+    "Cách xử sự mang tính đạo đức"
+  ],
+  answer: 2
+},
+{
+  q: "Nghĩa vụ pháp lý là:",
+  options: [
+    "Điều được làm",
+    "Điều được khuyến khích",
+    "Điều bắt buộc phải thực hiện hoặc không được thực hiện",
+    "Điều do cá nhân tự quyết"
+  ],
+  answer: 2
+},
+{
+  q: "Khách thể của quan hệ pháp luật là:",
+  options: [
+    "Chủ thể tham gia",
+    "Quy phạm pháp luật",
+    "Lợi ích vật chất, tinh thần mà các bên hướng tới",
+    "Nghĩa vụ pháp lý"
+  ],
+  answer: 2
+},
+{
+  q: "Chủ thể gián tiếp của quan hệ pháp luật là:",
+  options: [
+    "Người không có năng lực pháp luật",
+    "Người có năng lực pháp luật nhưng không có năng lực hành vi",
+    "Người có đầy đủ năng lực chủ thể",
+    "Pháp nhân"
+  ],
+  answer: 1
+},
+{
+  q: "Pháp nhân là:",
+  options: [
+    "Cá nhân có đầy đủ năng lực",
+    "Tổ chức được Nhà nước thành lập hoặc thừa nhận, có tư cách pháp lý",
+    "Mọi tổ chức xã hội",
+    "Doanh nghiệp tư nhân"
+  ],
+  answer: 1
+},
+{
+  q: "Nhà nước là chủ thể đặc biệt của quan hệ pháp luật vì:",
+  options: [
+    "Có tài sản riêng",
+    "Có năng lực hành vi",
+    "Là chủ thể quyền lực chính trị của toàn xã hội",
+    "Tham gia mọi QHPL"
+  ],
+  answer: 2
+},
+{
+  q: "Sự kiện pháp lý là:",
+  options: [
+    "Mọi sự kiện xảy ra trong xã hội",
+    "Sự kiện gắn với trách nhiệm đạo đức",
+    "Sự kiện thực tế làm phát sinh, thay đổi, chấm dứt QHPL",
+    "Hành vi trái pháp luật"
+  ],
+  answer: 2
+},
+{
+  q: "Sự kiện pháp lý được coi là:",
+  options: [
+    "Kết quả của QHPL",
+    "Cầu nối giữa QPPL và QHPL",
+    "Nội dung của QHPL",
+    "Chủ thể của QHPL"
+  ],
+  answer: 1
+},
+{
+  q: "Theo tiêu chí ý chí, sự kiện pháp lý được chia thành:",
+  options: [
+    "Đơn nhất và phức hợp",
+    "Khẳng định và phủ định",
+    "Sự biến và hành vi",
+    "Hợp pháp và bất hợp pháp"
+  ],
+  answer: 2
+},
+{
+  q: "Sự biến là:",
+  options: [
+    "Hành vi do con người thực hiện",
+    "Sự kiện ngoài ý chí con người",
+    "Hành vi vi phạm pháp luật",
+    "Hành vi hợp pháp"
+  ],
+  answer: 1
+},
+{
+  q: "Hành vi bất hợp pháp là:",
+  options: [
+    "Hành vi không được đạo đức chấp nhận",
+    "Hành vi gây thiệt hại",
+    "Hành vi không phù hợp với quy định pháp luật",
+    "Hành vi trái phong tục"
+  ],
+  answer: 2
+},
+{
+  q: "Sự kiện pháp lý hợp nhất (phức hợp) là:",
+  options: [
+    "Một sự kiện duy nhất",
+    "Nhiều sự kiện kết hợp với nhau",
+    "Sự kiện không có thật",
+    "Sự kiện không làm phát sinh QHPL"
+  ],
+  answer: 1
+},
+{
+  q: "Ví dụ nào sau đây là sự kiện pháp lý làm chấm dứt QHPL?",
+  options: [
+    "Ký hợp đồng",
+    "Đăng ký kết hôn",
+    "Ly hôn",
+    "Xin việc"
+  ],
+  answer: 2
+},
+
+];
+
+let current = 0;
+let answers = Array(questions.length).fill(null);
+
+function renderQuestion(){
+  const q = questions[current];
+  document.getElementById("progress").innerText =
+    `Câu ${current+1}/${questions.length}`;
+
+  let html = `<div class="question">${q.q}</div><div class="options">`;
+  q.options.forEach((o,i)=>{
+    html += `
+      <label>
+        <input type="radio" name="opt"
+          ${answers[current]===i?"checked":""}
+          onclick="answers[${current}]=${i}">
+        ${o}
+      </label>`;
+  });
+  html += "</div>";
+  document.getElementById("quiz").innerHTML = html;
+}
+
+function nextQuestion(){
+  if(current < questions.length-1){
+    current++;
+    renderQuestion();
+  } else showResult();
+}
+
+function prevQuestion(){
+  if(current>0){current--;renderQuestion();}
+}
+
+function showResult(){
+  let correct=0, html="";
+  questions.forEach((q,i)=>{
+    const ok = answers[i]===q.answer;
+    if(ok) correct++;
+    html+=`
+      <p><b>${i+1}. ${q.q}</b><br>
+      Bạn chọn: <span class="${ok?"correct":"wrong"}">
+      ${answers[i]!=null?q.options[answers[i]]:"Chưa chọn"}
+      </span><br>
+      Đáp án đúng: <span class="correct">${q.options[q.answer]}</span></p>`;
+  });
+  document.getElementById("quiz").innerHTML = html;
+  document.getElementById("result").innerHTML =
+    `<b>Kết quả: ${correct}/${questions.length}</b>`;
+}
+
+renderQuestion();
+</script>
+
+</body>
+</html>
